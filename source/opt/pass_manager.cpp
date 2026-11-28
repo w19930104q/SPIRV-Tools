@@ -56,7 +56,11 @@ Pass::Status PassManager::Run(IRContext* context) {
     print_disassembly("; IR before pass ", pass.get());
     SPIRV_TIMER_SCOPED(time_report_stream_, (pass ? pass->name() : ""), true);
     const auto one_status = pass->Run(context);
-    if (one_status == Pass::Status::Failure) return one_status;
+    if (one_status == Pass::Status::Failure) {
+      for (auto& p : passes_) p.reset(nullptr);
+      passes_.clear();
+      return one_status;
+    }
     if (one_status == Pass::Status::SuccessWithChange) status = one_status;
 
     if (validate_after_all_) {
@@ -69,6 +73,8 @@ Pass::Status PassManager::Run(IRContext* context) {
         msg += pass->name();
         spv_position_t null_pos{0, 0, 0};
         consumer()(SPV_MSG_INTERNAL_ERROR, "", null_pos, msg.c_str());
+        for (auto& p : passes_) p.reset(nullptr);
+        passes_.clear();
         return Pass::Status::Failure;
       }
     }

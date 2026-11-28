@@ -186,6 +186,51 @@ TEST(PassManager, RecomputeIdBoundAutomatically) {
   EXPECT_THAT(GetIdBound(*context.module()), Eq(201u));
 }
 
+// A pass that unconditionally returns Failure.
+class FailurePass : public Pass {
+ public:
+  const char* name() const override { return "FailurePass"; }
+  Status Process() override { return Status::Failure; }
+};
+
+// A pass that succeeds (makes no changes).
+class NoChangePass : public Pass {
+ public:
+  const char* name() const override { return "NoChangePass"; }
+  Status Process() override { return Status::SuccessWithoutChange; }
+};
+
+TEST(PassManager, CleanupOnPassFailure) {
+  // Verify that after a pass returns Failure, the PassManager cleans up
+  // its pass list so that subsequent Run() calls can work with fresh passes.
+  PassManager manager;
+  std::unique_ptr<Module> module(new Module());
+  IRContext context(SPV_ENV_UNIVERSAL_1_2, std::move(module),
+                    manager.consumer());
+
+  // First run: NoChangePass succeeds, then FailurePass fails.
+  manager.AddPass(MakeUnique<NoChangePass>());
+  manager.AddPass(MakeUnique<FailurePass>());
+  EXPECT_EQ(2u, manager.NumPasses());
+
+  auto status = manager.Run(&context);
+  EXPECT_EQ(status, Pass::Status::Failure);
+
+  // After failure, the pass list should be cleared (cleanup).
+  EXPECT_EQ(0u, manager.NumPasses());
+
+  // Second run with fresh passes should succeed.
+  std::unique_ptr<Module> module2(new Module());
+  IRContext context2(SPV_ENV_UNIVERSAL_1_2, std::move(module2),
+                     manager.consumer());
+  manager.AddPass(MakeUnique<NoChangePass>());
+  EXPECT_EQ(1u, manager.NumPasses());
+
+  status = manager.Run(&context2);
+  EXPECT_EQ(status, Pass::Status::SuccessWithoutChange);
+  EXPECT_EQ(0u, manager.NumPasses());
+}
+
 }  // anonymous namespace
 }  // namespace opt
 }  // namespace spvtools
