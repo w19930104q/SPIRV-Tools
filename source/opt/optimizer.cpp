@@ -674,6 +674,20 @@ bool Optimizer::RegisterPassFromFlag(const std::string& flag,
     RegisterPass(CreateSplitCombinedImageSamplerPass());
   } else if (pass_name == "resolve-binding-conflicts") {
     RegisterPass(CreateResolveBindingConflictsPass());
+  } else if (pass_name == "binding-pack") {
+    if (pass_args.empty()) {
+      Error(consumer(), nullptr, {},
+            "--binding-pack requires a spec string, e.g. "
+            "--binding-pack=set0:{albedo,normal,unused};consumer=reflect|spirv");
+      return false;
+    }
+    auto binding_pack_spec = opt::BindingPackPass::ParseSpec(pass_args);
+    if (!binding_pack_spec) {
+      Errorf(consumer(), nullptr, {},
+             "Invalid spec for --binding-pack: %s", pass_args.c_str());
+      return false;
+    }
+    RegisterPass(CreateBindingPackPass(pass_args));
   } else if (pass_name == "canonicalize-ids") {
     RegisterPass(CreateCanonicalizeIdsPass());
   } else {
@@ -1268,6 +1282,11 @@ Optimizer::PassToken CreateResolveBindingConflictsPass() {
 Optimizer::PassToken CreateCanonicalizeIdsPass() {
   return MakeUnique<Optimizer::PassToken::Impl>(
       MakeUnique<opt::CanonicalizeIdsPass>());
+}
+
+Optimizer::PassToken CreateBindingPackPass(const std::string& spec) {
+  return MakeUnique<Optimizer::PassToken::Impl>(
+      MakeUnique<opt::BindingPackPass>(spec));
 }
 
 }  // namespace spvtools

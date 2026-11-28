@@ -20,6 +20,7 @@
 #include "source/opt/aggressive_dead_code_elim_pass.h"
 #include "source/opt/amd_ext_to_khr.h"
 #include "source/opt/analyze_live_input_pass.h"
+#include "source/opt/binding_pack_pass.h"
 #include "source/opt/block_merge_pass.h"
 #include "source/opt/canonicalize_ids_pass.h"
 #include "source/opt/ccp_pass.h"

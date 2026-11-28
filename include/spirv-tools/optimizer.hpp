@@ -1082,6 +1082,20 @@ Optimizer::PassToken CreateResolveBindingConflictsPass();
 // --strip-debug because this pass will use OpName to canonicalize IDs. i.e. Run
 // --strip-debug after this pass.
 Optimizer::PassToken CreateCanonicalizeIdsPass();
+
+// Creates a binding-pack pass.
+// The spec string has the form:
+//   setN:{name1,name2,...};consumer=reflect|spirv
+// where N is the descriptor set number, the brace-enclosed list gives the
+// resource variable names (via OpName) in the desired binding order, and the
+// consumer clause controls which consumers are updated (reflect for
+// NonSemantic reflection instructions, spirv for OpDecorate Binding).
+// Resources named in the list but absent from the module (e.g. already
+// deleted by a material packer) are skipped during compaction; remaining
+// variables receive sequential binding numbers 0, 1, ... based on their
+// position among the still-present names.  Descriptor sets not mentioned
+// in the spec are left unchanged.
+Optimizer::PassToken CreateBindingPackPass(const std::string& spec);
 }  // namespace spvtools
 
 #endif  // INCLUDE_SPIRV_TOOLS_OPTIMIZER_HPP_
