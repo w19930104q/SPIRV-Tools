@@ -82,6 +82,7 @@
 #include "source/opt/resolve_binding_conflicts_pass.h"
 #include "source/opt/scalar_replacement_pass.h"
 #include "source/opt/set_spec_constant_default_value_pass.h"
+#include "source/opt/shader_opt_pass.h"
 #include "source/opt/simplification_pass.h"
 #include "source/opt/split_combined_image_sampler_pass.h"
 #include "source/opt/spread_volatile_semantics.h"

@@ -120,6 +120,7 @@ set(SPIRV_TOOLS_OPT_SOURCES
   scalar_analysis_nodes.h
   scalar_replacement_pass.h
   set_spec_constant_default_value_pass.h
+  shader_opt_pass.h
   simplification_pass.h
   split_combined_image_sampler_pass.h
   spread_volatile_semantics.h
@@ -244,6 +245,7 @@ set(SPIRV_TOOLS_OPT_SOURCES
   scalar_analysis_simplification.cpp
   scalar_replacement_pass.cpp
   set_spec_constant_default_value_pass.cpp
+  shader_opt_pass.cpp
   simplification_pass.cpp
   split_combined_image_sampler_pass.cpp
   spread_volatile_semantics.cpp

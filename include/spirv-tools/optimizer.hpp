@@ -590,6 +590,15 @@ Optimizer::PassToken CreateRemoveDuplicatesPass();
 // - Removal of unreachable basic blocks.
 Optimizer::PassToken CreateCFGCleanupPass();
 
+// Creates a shader-opt pass.
+// A shader-opt pass runs two rounds of the pipeline:
+//   strip-debug -> fold -> strip-debug
+// Each sub-pass operates on a fresh analysis snapshot.  If any round fails
+// the module is restored to its pre-round state so that validation can still
+// proceed.
+Optimizer::PassToken CreateShaderOptPass();
+
+
 // Create dead variable elimination pass.
 // This pass will delete module scope variables, along with their decorations,
 // that are not referenced.

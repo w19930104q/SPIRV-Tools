@@ -104,6 +104,16 @@ class IRContext {
 
   Module* module() const { return module_.get(); }
 
+  // Replace the current module with |m| and invalidate all cached analyses.
+  // This is used to restore a previous module snapshot after a failed
+  // optimization round.
+  void SetModule(std::unique_ptr<Module>&& m) {
+    module_ = std::move(m);
+    module_->SetContext(this);
+    InvalidateAnalysesExceptFor(kAnalysisNone);
+  }
+
+
   // Returns a vector of pointers to constant-creation instructions in this
   // context.
   inline std::vector<Instruction*> GetConstants();

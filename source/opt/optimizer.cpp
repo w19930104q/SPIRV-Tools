@@ -323,6 +323,8 @@ bool Optimizer::RegisterPassFromFlag(const std::string& flag,
   // can be invoked without creating a pass instance.
   if (pass_name == "strip-debug") {
     RegisterPass(CreateStripDebugInfoPass());
+  } else if (pass_name == "shader-opt") {
+    RegisterPass(CreateShaderOptPass());
   } else if (pass_name == "strip-reflect") {
     RegisterPass(CreateStripReflectInfoPass());
   } else if (pass_name == "strip-nonsemantic") {
@@ -964,6 +966,11 @@ std::vector<const char*> Optimizer::GetPassNames() const {
 Optimizer::PassToken CreateCFGCleanupPass() {
   return MakeUnique<Optimizer::PassToken::Impl>(
       MakeUnique<opt::CFGCleanupPass>());
+}
+
+Optimizer::PassToken CreateShaderOptPass() {
+  return MakeUnique<Optimizer::PassToken::Impl>(
+      MakeUnique<opt::ShaderOptPass>());
 }
 
 Optimizer::PassToken CreateLocalRedundancyEliminationPass() {

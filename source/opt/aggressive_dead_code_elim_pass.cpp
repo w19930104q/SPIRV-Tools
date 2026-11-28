@@ -851,6 +851,12 @@ Pass::Status AggressiveDCEPass::ProcessImpl() {
     context()->KillInst(inst);
   }
 
+  // Invalidate CFG and derived analyses since KillInst above may have
+  // removed branch/terminator instructions, making the cached CFG stale.
+  // CFGCleanup below must operate on a fresh CFG snapshot of the current
+  // module state.
+  context()->InvalidateAnalyses(IRContext::kAnalysisCFG);
+
   // Cleanup all CFG including all unreachable blocks.
   for (Function& fp : *context()->module()) {
     auto status = CFGCleanup(&fp);
