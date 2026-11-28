@@ -167,15 +167,8 @@ Instruction* Instruction::Clone(IRContext* c) const {
   clone->operands_ = operands_;
   clone->dbg_line_insts_ = dbg_line_insts_;
   for (auto& i : clone->dbg_line_insts_) {
+    i.context_ = c;
     i.unique_id_ = c->TakeNextUniqueId();
-    if (i.IsDebugLineInst()) {
-      uint32_t new_id = c->TakeNextId();
-      if (new_id == 0) {
-        delete clone;
-        return nullptr;
-      }
-      i.SetResultId(new_id);
-    }
   }
   clone->dbg_scope_ = dbg_scope_;
   return clone;
