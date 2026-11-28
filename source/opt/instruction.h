@@ -751,6 +751,8 @@ inline void Instruction::ToNop() {
   has_type_id_ = false;
   has_result_id_ = false;
   operands_.clear();
+  ClearDbgLineInsts();
+  dbg_scope_ = DebugScope(kNoDebugScope, kNoInlinedAt);
 }
 
 inline bool Instruction::WhileEachInst(
